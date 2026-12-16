@@ -26,14 +26,41 @@ extern "C" {
  */
 #endif
 
-#if defined(__CEGCC__) || defined(__MINGW32CE__)
+#if defined(__CEGCC__) || defined(__MINGW32CE__) || defined(__WINCE__) \
+    || defined(UNDER_CE)
 #ifndef _WIN32_WCE
+/* CeGCC historically defaulted to WinCE 3.0; the LLVM WinCE
+ * toolchain predefines _WIN32_WCE=0x0600 (and __WINCE__/UNDER_CE),
+ * so this default only fires for compilers that identify as WinCE
+ * without stating a version.  Define _WIN32_WCE before including
+ * windows.h to target an older release. */
+#if defined(__WINCE__) || defined(UNDER_CE)
+#define _WIN32_WCE 0x0600
+#else
 #define _WIN32_WCE 0x0300
-/*
- * If you need WinCE API features newer than WinCE 3.0 then you must
- * define _WIN32_WCE to the value required before including windows.h 
- * or any other method of including the windef.h header.
- */
+#endif
+#endif
+#endif
+
+#ifdef _WIN32_WCE
+/* Windows CE is Unicode-only: the ANSI (A) entry points do not
+ * exist on the device, so default to the wide surface instead of
+ * letting generic names map to missing symbols.  Define
+ * W32API_NO_UNICODE_DEFAULT before including windows.h to opt out
+ * (for example when syntax-checking desktop code). */
+#ifndef W32API_NO_UNICODE_DEFAULT
+#ifndef UNICODE
+#define UNICODE
+#endif
+#ifndef _UNICODE
+#define _UNICODE
+#endif
+#endif
+/* commctrl.h and friends gate declarations on _WIN32_IE alone;
+ * on WinCE 6 the common-controls surface matches the IE6 level
+ * these headers describe, so do not hide it by default. */
+#if _WIN32_WCE >= 0x0600 && !defined(_WIN32_IE)
+#define _WIN32_IE 0x0600
 #endif
 #endif
 

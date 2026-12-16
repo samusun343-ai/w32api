@@ -9,9 +9,10 @@
 extern "C" {
 #endif
 #ifndef _WIN32_IE
-/* define _WIN32_IE if you really want it */
-#if 0
-#define _WIN32_IE	0x0300
+/* On WinCE 6 default to the IE6 common-controls surface (see
+ * windef.h); elsewhere leave _WIN32_IE to the user, as before. */
+#if defined(_WIN32_WCE) && _WIN32_WCE >= 0x0600
+#define _WIN32_IE	0x0600
 #endif
 #endif
 
