@@ -31,6 +31,21 @@
 #include <ctype.h>
 #include <wctype.h>
 
+/* Windows CE is Unicode-only (see windef.h).  Apply the same
+ * default here so the wide branch is selected even when tchar.h
+ * is included before windows.h/windef.h; no preinclude shim or
+ * include-order requirement.  W32API_NO_UNICODE_DEFAULT opts out,
+ * exactly as in windef.h. */
+#if (defined(__WINCE__) || defined(UNDER_CE) || defined(_WIN32_WCE)) \
+    && !defined(W32API_NO_UNICODE_DEFAULT)
+#ifndef UNICODE
+#define UNICODE
+#endif
+#ifndef _UNICODE
+#define _UNICODE
+#endif
+#endif
+
 #ifdef _UNICODE
 #ifndef _TCHAR_DEFINED
 #define _TCHAR_DEFINED
